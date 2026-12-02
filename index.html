@@ -62,6 +62,10 @@ input.num{width:100%;box-sizing:border-box;height:48px;border-radius:10px;border
 .sug{font-size:13px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px}
 .sug.up{color:var(--good);background:var(--good-soft);font-weight:600}
 .mini svg{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--accent)}
+.sw-t{border-top:1.5px dashed var(--muted)}
 .pace{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -154,7 +158,7 @@ svg text{fill:var(--muted);font-size:11px}
       <div class="stat"><div class="v" id="st-verloren">—</div><div class="l">Verloren (kg)</div></div>
     </div>
     <div class="card">
-      <span class="tag">Gewicht per dag</span>
+      <span class="tag">Gewicht en verwachte trend</span>
       <div id="chart"></div>
     </div>
     <div class="card">
@@ -391,18 +395,29 @@ function renderProgress(){
 function renderChart(){
   const pts=[]; for(let i=0;i<DAYS;i++){ const s=state[keyOf(dayDate(i))]; if(s&&typeof s.gewicht==='number') pts.push([i,s.gewicht]); }
   const box=$('chart');
-  if(!pts.length){ box.innerHTML='<div class="sub">Vul elke ochtend je gewicht in; hier verschijnt dan je lijn.</div>'; return; }
-  const W=480,H=180,L=36,R=10,T=10,B=24;
-  const vals=pts.map(p=>p[1]).concat([STARTKG]);
+  const W=480,H=200,L=36,R=10,T=10,B=24;
+  const vals=pts.map(p=>p[1]).concat([STARTKG, expected(DAYS)]);
   const lo=Math.floor(Math.min(...vals)-1), hi=Math.ceil(Math.max(...vals)+1);
-  const x=i=>L+(W-L-R)*i/(DAYS-1), y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  const x=i=>L+(W-L-R)*i/DAYS, y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
   let g=''; const step=Math.max(1,Math.round((hi-lo)/4));
   for(let v=lo; v<=hi; v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  for(let w=0;w<5;w++) g+=`<text x="${x(w*7+3)}" y="${H-6}" text-anchor="middle">wk ${w+1}</text>`;
-  const d=pts.map((p,j)=>(j?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+  for(let w=0;w<5;w++) g+=`<text x="${x(w*7+3.5)}" y="${H-6}" text-anchor="middle">wk ${w+1}</text>`;
+  // verwachte trend: knikpunten dag 0, 7, 35
+  const tr=[0,7,DAYS].map(i=>x(i).toFixed(1)+' '+y(expected(i)).toFixed(1));
+  g+=`<path d="M${tr.join(' L')}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${x(DAYS)-2}" y="${y(expected(DAYS))-6}" text-anchor="end">doel ${nl(expected(DAYS),1)}</text>`;
+  let line='';
+  if(pts.length){
+    const d=pts.map((p,j)=>(j?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+    const lp=pts[pts.length-1];
+    line=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.5" fill="var(--accent)"/>`).join('')}<circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="5" fill="var(--accent)"/>`;
+  }
   const lp=pts[pts.length-1];
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gewicht per dag">${g}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.5" fill="var(--accent)"/>`).join('')}<circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="5" fill="var(--accent)"/></svg>`;
+  let status='Vul elke ochtend je gewicht in; je lijn verschijnt dan naast de verwachte trend.';
+  if(lp){ const diff=lp[1]-expected(lp[0]); status = 'Laatste meting '+nl(lp[1],1)+' kg, verwacht '+nl(expected(lp[0]),1)+' kg: '+(Math.abs(diff)<0.25?'precies op schema.':diff<0?nl(-diff,1)+' kg voor op schema.':nl(diff,1)+' kg achter op schema.'); }
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gewicht per dag met verwachte trend">${g}${line}</svg><div class="legend"><span><i class="sw sw-a"></i>Jouw gewicht</span><span><i class="sw sw-t"></i>Verwacht (−2,5 kg week 1, daarna −1,5 kg/week)</span></div><div class="sub">${status}</div>`;
 }
+// verwacht gewicht op dag i (0 = startochtend)
+function expected(i){ return i<=7 ? STARTKG-2.5*i/7 : STARTKG-2.5-1.5*(i-7)/7; }
 function renderRules(){
   const ul=$('rules'); ul.textContent='';
   RULES.forEach(([t,r])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.className='tag'; s.textContent=t; li.append(s,document.createTextNode(r)); ul.appendChild(li); });
