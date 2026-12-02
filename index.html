@@ -1,0 +1,437 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Afvalplan"><meta name="theme-color" content="#1d56c9">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Afvalplan 5 weken</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: één kolom app, vaste tabbalk onder, kaarten alleen waar ze een object zijn */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#17202e; --muted:#5d6878; --line:#dde2ea;
+  --accent:#1d56c9; --accent-soft:#e2eafb; --good:#1f8a4c; --good-soft:#dff3e7; --warn:#b5651d;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --surface:#18202b; --fg:#e7ecf3; --muted:#97a3b4; --line:#2a3442;
+  --accent:#7aa5f5; --accent-soft:#1f2d48; --good:#5cc98a; --good-soft:#173525; --warn:#e3a062; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#18202b; --fg:#e7ecf3; --muted:#97a3b4; --line:#2a3442;
+  --accent:#7aa5f5; --accent-soft:#1f2d48; --good:#5cc98a; --good-soft:#173525; --warn:#e3a062; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4}
+.app{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px calc(90px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-family:var(--display);font-size:28px;letter-spacing:.3px;margin:0}
+.sub{color:var(--muted);font-size:14px}
+.tag{font-family:var(--display);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.datenav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.datenav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:22px;cursor:pointer}
+.datenav button:disabled{opacity:.35}
+.datelabel{text-align:center}
+.datelabel b{display:block;font-family:var(--display);font-size:24px;text-transform:capitalize}
+.training{font-family:var(--display);font-size:30px;line-height:1.1}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tgl{min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:600 16px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px}
+.tgl[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.tgl .box{width:22px;height:22px;border-radius:6px;border:2px solid currentColor;display:grid;place-items:center;font-size:15px;line-height:1}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;color:var(--muted)}
+input.num{width:100%;box-sizing:border-box;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 20px var(--body);padding:0 12px;font-variant-numeric:tabular-nums}
+.field small{font-size:12px;color:var(--muted)}
+.field small.ok{color:var(--good)} .field small.over{color:var(--warn)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;color:var(--muted);font:600 15px var(--body);padding:10px 4px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ex{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0;padding-bottom:0}
+.exhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.exhead b{font-size:17px}
+.exhead span{font-size:13px;color:var(--muted)}
+.setrow{display:grid;grid-template-columns:44px 1fr 16px 1fr;align-items:center;gap:8px}
+.setrow .n{font-size:13px;color:var(--muted)}
+.setrow .x{text-align:center;color:var(--muted)}
+.setrow input.num{height:44px;font-size:18px}
+.colhead{display:grid;grid-template-columns:44px 1fr 16px 1fr;gap:8px;font-size:12px;color:var(--muted)}
+.addset{align-self:flex-start;border:1px dashed var(--line);background:none;color:var(--accent);font:600 14px var(--body);padding:8px 12px;border-radius:9px;cursor:pointer}
+.sug{font-size:13px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px}
+.sug.up{color:var(--good);background:var(--good-soft);font-weight:600}
+.mini svg{display:block}
+.pace{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .v{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:12px}
+.scroll{overflow-x:auto}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ul.plain li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.plain li:last-child{border-bottom:0}
+.rules .tag{display:block;margin-bottom:2px}
+.hist li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.hist li span:first-child{color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px}
+nav button{background:none;border:0;color:var(--muted);font:600 13px var(--body);padding:14px 4px;cursor:pointer}
+nav button[aria-current="page"]{color:var(--accent)}
+.status{font-size:12px;color:var(--muted);text-align:center}
+svg text{fill:var(--muted);font-size:11px}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Afvalplan</h1>
+    <span class="sub" id="dayinfo"></span>
+  </header>
+
+  <div class="datenav" id="datenav">
+    <button id="prev" aria-label="Vorige dag">‹</button>
+    <div class="datelabel"><b id="datum"></b><span class="sub" id="weeklabel"></span></div>
+    <button id="next" aria-label="Volgende dag">›</button>
+  </div>
+
+  <section id="v-vandaag" class="stack">
+    <div class="card">
+      <span class="tag">Training</span>
+      <div class="training" id="training"></div>
+      <div class="sub" id="trainingdetail"></div>
+      <div class="note" id="daynote" hidden></div>
+      <div class="toggles">
+        <button class="tgl" id="t-training" aria-pressed="false"><span class="box"></span>Training gedaan</button>
+        <button class="tgl" id="t-voeding" aria-pressed="false"><span class="box"></span>Voeding op plan</button>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">Vandaag gemeten</span>
+      <div class="fields">
+        <div class="field"><label for="f-gewicht">Gewicht (kg)</label><input class="num" id="f-gewicht" inputmode="decimal" placeholder="—"><small>Ochtend, na het toilet</small></div>
+        <div class="field"><label for="f-stappen">Stappen</label><input class="num" id="f-stappen" inputmode="numeric" placeholder="—"><small id="s-stappen">Doel 15.000</small></div>
+        <div class="field"><label for="f-kcal">Kcal</label><input class="num" id="f-kcal" inputmode="numeric" placeholder="—"><small id="s-kcal">Doel 1.800</small></div>
+        <div class="field"><label for="f-eiwit">Eiwit (g)</label><input class="num" id="f-eiwit" inputmode="numeric" placeholder="—"><small id="s-eiwit">Doel 190</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-sport" class="stack" hidden>
+    <div class="seg" id="sporttype">
+      <button data-t="Sportschool" aria-pressed="false">Sportschool</button>
+      <button data-t="Hardlopen" aria-pressed="false">Hardlopen</button>
+      <button data-t="Basketbal" aria-pressed="false">Basketbal</button>
+    </div>
+    <div class="sub" id="sporthint" hidden></div>
+    <div class="card" id="gym" hidden>
+      <span class="tag">Grijze getallen = vorige keer</span>
+      <div id="exlist" class="stack" style="gap:14px"></div>
+    </div>
+    <div class="card" id="run" hidden>
+      <div class="fields">
+        <div class="field"><label for="r-km">Afstand (km)</label><input class="num" id="r-km" inputmode="decimal" placeholder="—"></div>
+        <div class="field"><label for="r-min">Duur (min)</label><input class="num" id="r-min" inputmode="decimal" placeholder="—"></div>
+      </div>
+      <div><span class="tag">Tempo</span><div class="pace" id="r-pace">—</div></div>
+    </div>
+    <div class="card" id="bball" hidden>
+      <div class="field"><label for="b-min">Duur (min)</label><input class="num" id="b-min" inputmode="decimal" placeholder="—"></div>
+    </div>
+    <div class="card" id="histcard" hidden>
+      <span class="tag" id="histtitle">Eerdere sessies</span>
+      <ul class="plain hist" id="hist"></ul>
+    </div>
+  </section>
+
+  <section id="v-voortgang" class="stack" hidden>
+    <div class="stats">
+      <div class="stat"><div class="v" id="st-start">115,0</div><div class="l">Start (kg)</div></div>
+      <div class="stat"><div class="v" id="st-nu">—</div><div class="l">Laatste weekgem.</div></div>
+      <div class="stat"><div class="v" id="st-verloren">—</div><div class="l">Verloren (kg)</div></div>
+    </div>
+    <div class="card">
+      <span class="tag">Gewicht per dag</span>
+      <div id="chart"></div>
+    </div>
+    <div class="card">
+      <span class="tag">Per week</span>
+      <div class="scroll"><table>
+        <thead><tr><th>Week</th><th>Gem. kg</th><th>Verlies</th><th>Training</th><th>Voeding</th><th>Km</th></tr></thead>
+        <tbody id="weeks"></tbody>
+      </table></div>
+      <div class="sub">Training van 6, voeding van 7 dagen. Na week 2 minder dan 1 kg per week verloren? Doe 2.000 stappen per dag extra, niet minder eten.</div>
+    </div>
+  </section>
+
+  <section id="v-regels" class="stack" hidden>
+    <div class="card"><ul class="plain rules" id="rules"></ul></div>
+  </section>
+
+  <div class="status">Wordt opgeslagen op deze telefoon</div>
+</div>
+
+<nav><div class="in">
+  <button data-v="vandaag" aria-current="page">Vandaag</button>
+  <button data-v="sport">Sport</button>
+  <button data-v="voortgang">Voortgang</button>
+  <button data-v="regels">Regels</button>
+</div></nav>
+
+<script>
+const START = new Date(2026,11,2), DAYS = 35, STARTKG = 115;
+const DN = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const MN = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const PLAN = {1:'Sportschool',2:'Hardlopen',3:'Sportschool',4:'Rust',5:'Basketbal',6:'Sportschool',0:'Hardlopen'};
+const DETAIL = {Sportschool:'Vaste routine, start rond 20:00. Log je sets bij Sport.',Hardlopen:'Rustig, op praattempo. Log afstand en duur bij Sport.',Basketbal:'',Rust:'Rustdag: alleen je stappen halen.'};
+const NOTES = {
+  '2026-12-16':'Check: na 2 weken gemiddeld minder dan 1 kg per week verloren? Dan 2.000 stappen per dag extra.',
+  '2026-12-25':'Kerst: 1 vrije maaltijd, met eiwit als basis. Geen basketbal? Lange wandeling.',
+  '2026-12-31':'Oudjaar: 1 vrij moment, geen hele avond.',
+  '2027-01-01':'Nieuwjaar: volgens plan. Geen basketbal? Lange wandeling.',
+  '2027-01-05':'Laatste dag. Morgenochtend eindmeting.'
+};
+// [naam, doel, sets, bovenkant reps, stap kg]
+const ROUTINE = [['Leg press','3x 8–10',3,10,5],['Leg curl','2x 10–12',2,12,2.5],['Chest press','3x 8–10',3,10,2.5],['Pec fly','2x 12–15',2,15,2.5],['Lat pulldown','3x 8–10',3,10,2.5],['Seated row','3x 10–12',3,12,2.5],['Biceps curl','2x 10–12',2,12,2.5]];
+const RULES = [
+  ['Voeding','1.800 kcal, 190 g eiwit en max 100 g koolhydraten per dag'],
+  ['Voeding','3 maaltijden; daartussen alleen water, koffie, thee of light frisdrank'],
+  ['Voeding','Alles wegen en loggen, 0 alcohol'],
+  ['Wegen','Elke ochtend na het toilet; kijk alleen naar het weekgemiddelde'],
+  ['Sportschool','5 min fietsen, 1 lichte opwarmset bij de eerste 2 oefeningen'],
+  ['Sportschool','1,5 tot 2 min rust, 1 tot 2 herhalingen in de tank. Bovenkant range gehaald bij alle sets? Volgende keer zwaarder'],
+  ['Avond','Avondeten rond 18:00 als grootste maaltijd'],
+  ['Avond','Sporttas klaarleggen vóór het naar bed brengen; daarna direct weg, niet eerst zitten'],
+  ['Avond','Na het sporten een vast eiwitmoment, binnen de 1.800 kcal'],
+  ['Avond','Snacks van de kinderen in een aparte, dichte kast'],
+  ['Avond','Rustavond: na het avondeten tandenpoetsen, keuken dicht'],
+  ['Misser','Volgende maaltijd gewoon volgens plan, nooit compenseren door minder te eten'],
+  ['Elke dag','Voor het slapen deze dag afvinken']
+];
+
+const pad = n => String(n).padStart(2,'0');
+const dayDate = i => new Date(START.getFullYear(),START.getMonth(),START.getDate()+i);
+const keyOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const short = i => { const d=dayDate(i); return DN[d.getDay()].slice(0,2)+' '+d.getDate()+' '+MN[d.getMonth()]; };
+const nl = (n,dec=0) => n==null||isNaN(n)?'—':n.toLocaleString('nl-NL',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const $ = id => document.getElementById(id);
+function num(v){ v=String(v).trim().replace(',','.'); if(v==='') return null; const n=Number(v); return isFinite(n)?n:null; }
+const shown = v => v==null?'':String(v).replace('.',',');
+
+const LSKEY = 'afvalplan-v1';
+let state = {};
+try{ state = (JSON.parse(localStorage.getItem(LSKEY)||'{}').state)||{}; }catch(e){}
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify({state})); }catch(e){} }
+const day = (i=cur) => { const k=keyOf(dayDate(i)); return state[k] || (state[k]={}); };
+function clean(o){ for(const p in o) if(o[p]==null) delete o[p]; }
+
+let cur = (()=>{ const t=new Date(); const i=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-START)/864e5); return Math.min(DAYS-1,Math.max(0,i)); })();
+let view = 'vandaag';
+
+/* ---------- Vandaag ---------- */
+function renderDay(){
+  const d = dayDate(cur), k = keyOf(d), wd = d.getDay(), tr = PLAN[wd], s = state[k]||{};
+  $('datum').textContent = DN[wd]+' '+d.getDate()+' '+MN[d.getMonth()];
+  $('weeklabel').textContent = 'Week '+(Math.floor(cur/7)+1)+' van 5';
+  $('dayinfo').textContent = 'Dag '+(cur+1)+' van '+DAYS;
+  $('prev').disabled = cur===0; $('next').disabled = cur===DAYS-1;
+  $('training').textContent = tr;
+  $('trainingdetail').textContent = DETAIL[tr]; $('trainingdetail').hidden = !DETAIL[tr];
+  $('daynote').hidden = !NOTES[k]; $('daynote').textContent = NOTES[k]||'';
+  $('t-training').hidden = tr==='Rust' && !s.training;
+  setToggle($('t-training'), !!s.training); setToggle($('t-voeding'), !!s.voeding);
+  for(const f of ['gewicht','stappen','kcal','eiwit']){ const el=$('f-'+f); if(document.activeElement!==el) el.value = shown(s[f]); }
+  hint('stappen', s.stappen, 15000, 'min'); hint('kcal', s.kcal, 1800, 'max'); hint('eiwit', s.eiwit, 190, 'min');
+}
+function hint(f,v,goal,kind){
+  const el=$('s-'+f), g=nl(goal); el.className=''; el.textContent='Doel '+g;
+  if(v==null) return;
+  const ok = kind==='min'? v>=goal : v<=goal;
+  el.className = ok?'ok':'over';
+  el.textContent = ok ? 'Doel gehaald ('+g+')' : (kind==='min' ? 'Nog '+nl(goal-v)+' te gaan' : nl(v-goal)+' boven doel');
+}
+function setToggle(b,on){ b.setAttribute('aria-pressed', on?'true':'false'); b.querySelector('.box').textContent = on?'✓':''; }
+
+/* ---------- Sport ---------- */
+function sportOf(i=cur){ return (state[keyOf(dayDate(i))]||{}).sport; }
+function currentType(){ const sp=sportOf(); if(sp&&sp.type) return sp.type; const p=PLAN[dayDate(cur).getDay()]; return p==='Rust'?null:p; }
+function lastGym(exName){
+  for(let i=cur-1;i>=0;i--){ const sp=sportOf(i); if(sp&&sp.type==='Sportschool'&&sp.sets&&sp.sets[exName]&&sp.sets[exName].some(x=>x.reps!=null||x.kg!=null)) return sp.sets[exName]; }
+  return null;
+}
+function touchSport(){
+  const d = day(); d.sport = d.sport || {type: currentType()};
+  d.training = true; save();
+  setToggle($('t-training'), true);
+  return d.sport;
+}
+function renderSport(){
+  const type = currentType();
+  document.querySelectorAll('#sporttype button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===type?'true':'false'));
+  const rest = PLAN[dayDate(cur).getDay()]==='Rust' && !type;
+  $('sporthint').hidden = !rest; $('sporthint').textContent = 'Rustdag. Toch gesport? Kies hierboven wat je deed.';
+  $('gym').hidden = type!=='Sportschool'; $('run').hidden = type!=='Hardlopen'; $('bball').hidden = type!=='Basketbal';
+  const sp = sportOf()||{};
+  if(type==='Sportschool') renderGym(sp);
+  if(type==='Hardlopen'){ $('r-km').value=shown(sp.km); $('r-min').value=shown(sp.min); updatePace(); }
+  if(type==='Basketbal'){ $('b-min').value=shown(sp.min); }
+  renderHistory(type);
+}
+function renderGym(sp){
+  const box = $('exlist'); box.textContent='';
+  ROUTINE.forEach(([name,target,nsets,top,step])=>{
+    const sets = (sp.sets&&sp.sets[name]) || [];
+    const prev = lastGym(name) || [];
+    const sug = suggest(name,nsets,top,step);
+    const count = Math.max(nsets, sets.length);
+    const ex = document.createElement('div'); ex.className='ex';
+    const head = document.createElement('div'); head.className='exhead';
+    const b=document.createElement('b'); b.textContent=name; const t=document.createElement('span'); t.textContent=target;
+    head.append(b,t); ex.appendChild(head);
+    if(sug){ const se=document.createElement('div'); se.className='sug'+(sug.up?' up':''); se.textContent = sug.up ? 'Voorstel: '+nl(sug.kg,1)+' kg (+'+nl(step,1)+'). Vorige keer alle sets '+top+'+ reps gehaald.' : 'Voorstel: '+nl(sug.kg,1)+' kg. Omhoog zodra je '+nsets+'x '+top+' reps haalt ('+sug.done+'/'+nsets+' vorige keer).'; ex.appendChild(se); }
+    const chartBox=document.createElement('div'); chartBox.className='mini'; ex.appendChild(chartBox); drawMini(chartBox,name);
+    const ch=document.createElement('div'); ch.className='colhead'; ch.innerHTML='<span></span><span>Reps</span><span></span><span>Kg</span>'; ex.appendChild(ch);
+    const rows=document.createElement('div'); rows.className='stack'; rows.style.gap='6px'; ex.appendChild(rows);
+    const addRow = j => {
+      const r=document.createElement('div'); r.className='setrow';
+      const n=document.createElement('span'); n.className='n'; n.textContent='Set '+(j+1);
+      const reps=mkInput('decimal'), x=document.createElement('span'), kg=mkInput('decimal');
+      x.className='x'; x.textContent='×';
+      const cur_ = sets[j]||{}, pv = prev[j]||prev[prev.length-1]||{};
+      reps.value=shown(cur_.reps); kg.value=shown(cur_.kg);
+      reps.placeholder = pv.reps!=null?shown(pv.reps):'—';
+      kg.placeholder = sug ? shown(sug.kg) : (pv.kg!=null?shown(pv.kg):'—');
+      reps.setAttribute('aria-label',name+' set '+(j+1)+' reps'); kg.setAttribute('aria-label',name+' set '+(j+1)+' kg');
+      const upd = (field,el)=>()=>{ const s=touchSport(); s.sets=s.sets||{}; const arr=s.sets[name]=s.sets[name]||[]; while(arr.length<=j) arr.push({}); arr[j][field]=num(el.value); clean(arr[j]); save(); };
+      reps.addEventListener('input',upd('reps',reps)); kg.addEventListener('input',upd('kg',kg)); kg.addEventListener('input',()=>drawMini(chartBox,name));
+      r.append(n,reps,x,kg); rows.appendChild(r);
+    };
+    for(let j=0;j<count;j++) addRow(j);
+    const add=document.createElement('button'); add.className='addset'; add.textContent='+ Set';
+    let c=count; add.addEventListener('click',()=>{ addRow(c++); });
+    ex.appendChild(add);
+    box.appendChild(ex);
+  });
+}
+function gymSessions(name){
+  const out=[];
+  for(let i=0;i<DAYS;i++){ const sp=sportOf(i); if(!sp||sp.type!=='Sportschool'||!sp.sets||!sp.sets[name]) continue;
+    const kgs=sp.sets[name].map(s=>s.kg).filter(v=>typeof v==='number'); if(kgs.length) out.push({i, sets:sp.sets[name], kg:Math.max(...kgs)}); }
+  return out;
+}
+function suggest(name,nsets,top,step){
+  const prev=gymSessions(name).filter(s=>s.i<cur); if(!prev.length) return null;
+  const last=prev[prev.length-1];
+  const done=last.sets.filter(s=>typeof s.kg==='number'&&s.kg>=last.kg&&typeof s.reps==='number'&&s.reps>=top).length;
+  return done>=nsets ? {kg:last.kg+step, up:true} : {kg:last.kg, up:false, done};
+}
+function drawMini(box,name){
+  const pts=gymSessions(name);
+  if(!pts.length){ box.textContent=''; box.hidden=true; return; }
+  box.hidden=false;
+  const W=300,H=64,L=4,R=40,T=8,B=8;
+  const vals=pts.map(p=>p.kg); let lo=Math.min(...vals), hi=Math.max(...vals); if(hi===lo){lo-=2.5;hi+=2.5;}
+  const x=i=>L+(W-L-R)*i/(DAYS-1), y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  const d=pts.map((p,j)=>(j?'L':'M')+x(p.i).toFixed(1)+' '+y(p.kg).toFixed(1)).join(' ');
+  const lp=pts[pts.length-1], fp=pts[0];
+  const diff=lp.kg-fp.kg;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Zwaarste set per training, ${name}"><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${x(p.i)}" cy="${y(p.kg)}" r="2.5" fill="var(--accent)"/>`).join('')}<text x="${W-R+6}" y="${y(lp.kg)+4}">${nl(lp.kg,1)} kg</text></svg><div class="sub" style="font-size:12px">Zwaarste set per training${pts.length>1?' · '+(diff>=0?'+':'')+nl(diff,1)+' kg sinds start':''}</div>`;
+}
+function mkInput(mode){ const i=document.createElement('input'); i.className='num'; i.inputMode=mode; return i; }
+function updatePace(){
+  const km=num($('r-km').value), min=num($('r-min').value);
+  if(km&&min){ const p=min/km, m=Math.floor(p), s=Math.round((p-m)*60); $('r-pace').textContent = (s===60? (m+1)+':00' : m+':'+pad(s))+' /km'; }
+  else $('r-pace').textContent='—';
+}
+function renderHistory(type){
+  const ul=$('hist'); ul.textContent=''; let n=0;
+  if(type){
+    for(let i=cur-1;i>=0&&n<5;i--){
+      const sp=sportOf(i); if(!sp||sp.type!==type) continue;
+      let txt='';
+      if(type==='Hardlopen'){ if(sp.km==null&&sp.min==null) continue; txt=[sp.km!=null?nl(sp.km,1)+' km':'', sp.min!=null?nl(sp.min)+' min':''].filter(Boolean).join(' · '); }
+      else if(type==='Basketbal'){ if(sp.min==null) continue; txt=nl(sp.min)+' min'; }
+      else { const ex=Object.keys(sp.sets||{}).length; if(!ex) continue; let vol=0; for(const k in sp.sets) for(const s of sp.sets[k]) if(s.reps&&s.kg) vol+=s.reps*s.kg; txt=ex+' oefeningen'+(vol?' · '+nl(vol)+' kg totaal':''); }
+      const li=document.createElement('li'); const a=document.createElement('span'); a.textContent=short(i); const b=document.createElement('span'); b.textContent=txt;
+      li.append(a,b); ul.appendChild(li); n++;
+    }
+  }
+  $('histcard').hidden = n===0;
+  $('histtitle').textContent = 'Eerdere sessies'+(type?' · '+type.toLowerCase():'');
+}
+
+/* ---------- Voortgang ---------- */
+function weekStats(w){
+  let wsum=0,wn=0,tr=0,vo=0,km=0;
+  for(let i=w*7;i<w*7+7;i++){
+    const s = state[keyOf(dayDate(i))]||{};
+    if(typeof s.gewicht==='number'){wsum+=s.gewicht;wn++}
+    if(s.training)tr++; if(s.voeding)vo++;
+    if(s.sport&&s.sport.type==='Hardlopen'&&typeof s.sport.km==='number') km+=s.sport.km;
+  }
+  return {avg: wn?wsum/wn:null, tr, vo, km};
+}
+function renderProgress(){
+  const tb=$('weeks'); tb.textContent='';
+  let prev=STARTKG, last=null;
+  for(let w=0;w<5;w++){
+    const st=weekStats(w), tr=document.createElement('tr');
+    const loss = st.avg!=null&&prev!=null ? prev-st.avg : null;
+    ['Week '+(w+1), nl(st.avg,1), loss==null?'—':nl(loss,1), st.tr+'/6', st.vo+'/7', st.km?nl(st.km,1):'—'].forEach(t=>{ const td=document.createElement('td'); td.textContent=t; tr.appendChild(td); });
+    tb.appendChild(tr);
+    if(st.avg!=null){ last=st.avg; prev=st.avg; } else prev=null;
+  }
+  $('st-start').textContent=nl(STARTKG,1); $('st-nu').textContent=nl(last,1);
+  $('st-verloren').textContent = last==null?'—':nl(STARTKG-last,1);
+  renderChart();
+}
+function renderChart(){
+  const pts=[]; for(let i=0;i<DAYS;i++){ const s=state[keyOf(dayDate(i))]; if(s&&typeof s.gewicht==='number') pts.push([i,s.gewicht]); }
+  const box=$('chart');
+  if(!pts.length){ box.innerHTML='<div class="sub">Vul elke ochtend je gewicht in; hier verschijnt dan je lijn.</div>'; return; }
+  const W=480,H=180,L=36,R=10,T=10,B=24;
+  const vals=pts.map(p=>p[1]).concat([STARTKG]);
+  const lo=Math.floor(Math.min(...vals)-1), hi=Math.ceil(Math.max(...vals)+1);
+  const x=i=>L+(W-L-R)*i/(DAYS-1), y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  let g=''; const step=Math.max(1,Math.round((hi-lo)/4));
+  for(let v=lo; v<=hi; v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let w=0;w<5;w++) g+=`<text x="${x(w*7+3)}" y="${H-6}" text-anchor="middle">wk ${w+1}</text>`;
+  const d=pts.map((p,j)=>(j?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+  const lp=pts[pts.length-1];
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gewicht per dag">${g}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.5" fill="var(--accent)"/>`).join('')}<circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="5" fill="var(--accent)"/></svg>`;
+}
+function renderRules(){
+  const ul=$('rules'); ul.textContent='';
+  RULES.forEach(([t,r])=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.className='tag'; s.textContent=t; li.append(s,document.createTextNode(r)); ul.appendChild(li); });
+}
+
+/* ---------- events ---------- */
+function renderAll(){ renderDay(); if(view==='sport') renderSport(); if(view==='voortgang') renderProgress(); }
+$('prev').onclick=()=>{ if(cur>0){cur--;renderAll();} };
+$('next').onclick=()=>{ if(cur<DAYS-1){cur++;renderAll();} };
+$('t-training').onclick=()=>{ const d=day(); d.training=!d.training; save(); renderDay(); };
+$('t-voeding').onclick=()=>{ const d=day(); d.voeding=!d.voeding; save(); renderDay(); };
+for(const f of ['gewicht','stappen','kcal','eiwit']){
+  $('f-'+f).addEventListener('input', e=>{ let raw=e.target.value; if(f!=='gewicht') raw=raw.replace(/\./g,''); const d=day(); d[f]=num(raw); clean(d); save(); renderDay(); });
+}
+document.querySelectorAll('#sporttype button').forEach(b=>b.addEventListener('click',()=>{
+  const d=day(); d.sport = Object.assign({}, d.sport, {type:b.dataset.t}); save(); renderSport();
+}));
+$('r-km').addEventListener('input',()=>{ const s=touchSport(); s.km=num($('r-km').value); clean(s); save(); updatePace(); });
+$('r-min').addEventListener('input',()=>{ const s=touchSport(); s.min=num($('r-min').value); clean(s); save(); updatePace(); });
+$('b-min').addEventListener('input',()=>{ const s=touchSport(); s.min=num($('b-min').value); clean(s); save(); });
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current','page'); view=b.dataset.v;
+  for(const v of ['vandaag','sport','voortgang','regels']) $('v-'+v).hidden = v!==view;
+  $('datenav').hidden = !(view==='vandaag'||view==='sport');
+  renderAll(); window.scrollTo(0,0);
+}));
+
+renderDay(); renderRules();
+</script>
+
+</body></html>
